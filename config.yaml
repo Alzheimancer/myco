@@ -1,0 +1,129 @@
+# ═══════════════════════════════════════════════════════════════
+# Myco — General-Purpose Research Agent with LLM Wiki Backend
+# Built on Pi runtime · Obsidian-native · YAML-configured
+# ═══════════════════════════════════════════════════════════════
+
+app:
+  name: "Myco"
+  version: "0.1.0"
+  description: "Research agent with persistent knowledge wiki"
+
+# ─── Model ────────────────────────────────────────────────────
+model:
+  default: "anthropic:claude-opus-4-6"
+  fast: "anthropic:claude-sonnet-4-6"
+  thinking: "high"
+
+# ─── Agents ───────────────────────────────────────────────────
+agents:
+  researcher:
+    role: "Gather evidence across papers, web, repos, docs"
+    search_angles: 3
+
+  writer:
+    role: "Synthesize findings into structured research briefs"
+    citation_style: "inline"
+
+  reviewer:
+    role: "Peer review with severity-graded feedback"
+    severity_levels: [critical, major, minor, nit]
+
+  verifier:
+    role: "Claim-source alignment, citation check, dead link cleanup"
+    check_claim_accuracy: true
+    check_statistics: true
+
+# ─── Workflows ────────────────────────────────────────────────
+workflows:
+  lit:
+    description: "Literature review with consensus & disagreements"
+    agents: [researcher, writer, verifier]
+    wiki_ingest: true
+    confidence_report: true
+
+  deepresearch:
+    description: "Multi-agent parallel investigation"
+    agents: [researcher, researcher, writer, verifier]
+    parallel_researchers: 3
+    wiki_ingest: true
+    confidence_report: true
+
+  review:
+    description: "Simulated peer review"
+    agents: [reviewer, verifier]
+    wiki_ingest: false
+
+  compare:
+    description: "Source comparison matrix"
+    agents: [researcher, writer]
+    wiki_ingest: true
+
+  draft:
+    description: "Paper-style draft from wiki + new research"
+    agents: [researcher, writer, reviewer]
+    query_wiki_first: true
+
+# ─── Tools ────────────────────────────────────────────────────
+tools:
+  web_search:
+    provider: "tavily"
+    api_key_env: "TAVILY_API_KEY"
+  paper_search:
+    provider: "alphaxiv"
+  doc_parser:
+    enabled: true
+
+# ─── Wiki (LLM Wiki Pattern) ─────────────────────────────────
+wiki:
+  path: "./wiki"
+  obsidian_vault: true
+  index: "index.md"
+  log: "log.md"
+  overview: "overview.md"
+
+  directories:
+    concepts: "concepts/"
+    papers: "papers/"
+    methods: "methods/"
+    synthesis: "synthesis/"
+    meta: "meta/"
+
+  auto_ingest: true
+  auto_crossref: true
+  frontmatter: true
+  tag_style: "obsidian"
+
+  lint_checks:
+    - contradictions
+    - orphan_pages
+    - stale_claims
+    - missing_pages
+    - data_gaps
+
+  ingest:
+    create_paper_page: true
+    update_concept_pages: true
+    update_index: true
+    append_log: true
+    max_pages_touched: 15
+
+# ─── Quality & Verification ──────────────────────────────────
+quality:
+  confidence_report: true
+  claim_verification:
+    - claim_source_alignment
+    - statistic_accuracy
+    - overstatement_detection
+    - hedge_appropriateness
+
+# ─── Paths ────────────────────────────────────────────────────
+paths:
+  skills: "./skills"
+  outputs: "./outputs"
+  raw: "./raw"
+  sessions: "./.myco/sessions"
+
+# ─── Hooks ────────────────────────────────────────────────────
+hooks:
+  after_workflow: [wiki_ingest, confidence_report, self_evaluate]
+  after_ingest: [update_crossrefs, update_overview]

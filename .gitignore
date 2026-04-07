@@ -1,0 +1,6 @@
+.env
+.myco/sessions/
+node_modules/
+.obsidian/
+*.pdf
+raw/**/*.pdf

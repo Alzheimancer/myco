@@ -1,0 +1,12 @@
+{
+  "name": "@myco/research-agent",
+  "version": "0.1.0",
+  "description": "General-purpose research agent with LLM Wiki backend. Built on Pi runtime.",
+  "keywords": ["pi-package", "research", "wiki", "llm"],
+  "license": "MIT",
+  "pi": {
+    "skills": "skills",
+    "extensions": "extensions",
+    "prompts": "prompts"
+  }
+}
